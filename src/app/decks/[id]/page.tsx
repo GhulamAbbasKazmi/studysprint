@@ -18,40 +18,40 @@ async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
     cards = deck ? await listCards(id) : [];
   } catch (err) {
     console.error("load deck failed", err);
-    return <p className="text-red-600">Could not load this deck.</p>;
+    return <p className="field-error">Could not load this deck. Reload to try again.</p>;
   }
   if (!deck) notFound();
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">{deck.name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="title">{deck.name}</h1>
         <Link
           href={`/decks/${deck.id}/study`}
-          className="rounded bg-black px-4 py-2 text-white"
+          className="btn btn-primary"
         >
           Study this deck
         </Link>
       </div>
       <section aria-labelledby="add-heading" className="flex flex-col gap-3">
-        <h2 id="add-heading" className="text-xl font-semibold">
+        <h2 id="add-heading" className="subtitle">
           Add a card
         </h2>
         <AddCardForm deckId={deck.id} />
       </section>
       <section aria-labelledby="cards-heading" className="flex flex-col gap-3">
-        <h2 id="cards-heading" className="text-xl font-semibold">
+        <h2 id="cards-heading" className="subtitle">
           Cards ({cards.length})
         </h2>
         {cards.length === 0 ? (
-          <p>No cards yet</p>
+          <p className="muted">No cards yet — add the first one above</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {cards.map((card) => (
-              <li key={card.id} className="rounded border p-3">
-                <p className="font-medium">{card.front}</p>
-                <p className="text-gray-600">{card.back}</p>
-                <p className="mt-1 text-xs text-gray-500">Box {card.box}</p>
+              <li key={card.id} className="panel">
+                <p className="font-semibold">{card.front}</p>
+                <p className="muted">{card.back}</p>
+                <p className="muted mt-1 text-sm">Box {card.box}</p>
               </li>
             ))}
           </ul>
@@ -63,11 +63,11 @@ async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
 
 export default function DeckPage(props: PageProps<"/decks/[id]">) {
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
+    <main className="page">
       <Link href="/" className="text-sm underline">
         ← All decks
       </Link>
-      <Suspense fallback={<p>Loading deck…</p>}>
+      <Suspense fallback={<p className="muted">Loading deck…</p>}>
         <DeckDetail params={props.params} />
       </Suspense>
     </main>
