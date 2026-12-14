@@ -6,6 +6,20 @@ import { answerCardAction } from "@/app/actions";
 
 export type SessionCard = { id: string; front: string; back: string; box: number };
 
+const BOXES = [1, 2, 3, 4, 5];
+
+function BoxRail({ box }: { box: number }) {
+  return (
+    <div className="rail" role="img" aria-label={`Box ${box} of 5`}>
+      {BOXES.map((n) => (
+        <div key={n} className="rail-slot" aria-current={n === box ? "step" : undefined}>
+          {n}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function StudySession({
   cards,
   deckId,
@@ -24,15 +38,15 @@ export function StudySession({
   if (index >= cards.length) {
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold">Session complete</h2>
+        <h2 className="subtitle">Session complete</h2>
         <p>
-          {gotIt} got it, {missed} missed
+          You got {gotIt} and missed {missed}.
         </p>
-        <div className="flex gap-3">
-          <Link href={`/decks/${deckId}/study`} className="rounded bg-black px-4 py-2 text-white">
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/decks/${deckId}/study`} className="btn btn-primary">
             Study again
           </Link>
-          <Link href={`/decks/${deckId}`} className="rounded border px-4 py-2">
+          <Link href={`/decks/${deckId}`} className="btn btn-secondary">
             Back to deck
           </Link>
         </div>
@@ -60,30 +74,40 @@ export function StudySession({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-gray-600">
-        Card {index + 1} of {cards.length} · Box {card.box}
-      </p>
-      <div className="flex min-h-48 flex-col justify-center rounded border p-6 text-center text-xl">
-        <p className="text-xs uppercase text-gray-500">{revealed ? "Answer" : "Question"}</p>
-        <p className="mt-2">{revealed ? card.back : card.front}</p>
-      </div>
-      {note && (
-        <p role="status" className="text-sm text-gray-600">
+      <div className="flex items-baseline justify-between">
+        <p className="muted text-sm">
+          Card {index + 1} of {cards.length}
+        </p>
+        <p role="status" className="muted text-sm">
           {note}
         </p>
-      )}
+      </div>
+      <BoxRail box={card.box} />
+      <div className="flip">
+        {/* key remounts the card unflipped, so the next answer never shows mid-turn */}
+        <div key={card.id} className="flip-inner" data-flipped={revealed}>
+          <div className="face" aria-hidden={revealed}>
+            <p className="face-tag">Question</p>
+            <p>{card.front}</p>
+          </div>
+          <div className="face face-back" aria-hidden={!revealed}>
+            <p className="face-tag">Answer</p>
+            <p>{card.back}</p>
+          </div>
+        </div>
+      </div>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="field-error">
           {error}
         </p>
       )}
       {revealed ? (
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             disabled={pending}
             onClick={() => answer(true)}
-            className="flex-1 rounded bg-green-700 px-4 py-3 text-white disabled:opacity-50"
+            className="btn btn-primary"
           >
             Got it
           </button>
@@ -91,17 +115,13 @@ export function StudySession({
             type="button"
             disabled={pending}
             onClick={() => answer(false)}
-            className="flex-1 rounded bg-red-700 px-4 py-3 text-white disabled:opacity-50"
+            className="btn btn-secondary"
           >
             Missed it
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setRevealed(true)}
-          className="rounded bg-black px-4 py-3 text-white"
-        >
+        <button type="button" onClick={() => setRevealed(true)} className="btn btn-primary">
           Show answer
         </button>
       )}

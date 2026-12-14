@@ -19,16 +19,16 @@ async function StudyLoader({ params }: { params: Promise<{ id: string }> }) {
     cards = deck ? await listCards(id) : [];
   } catch (err) {
     console.error("load study deck failed", err);
-    return <p className="text-red-600">Could not load this deck.</p>;
+    return <p className="field-error">Could not load this deck. Reload to try again.</p>;
   }
   if (!deck) notFound();
 
   if (cards.length === 0) {
     return (
       <>
-        <h1 className="text-3xl font-bold">{deck.name}</h1>
-        <p>No cards yet</p>
-        <Link href={`/decks/${deck.id}`} className="underline">
+        <h1 className="title">{deck.name}</h1>
+        <p className="muted">No cards yet</p>
+        <Link href={`/decks/${deck.id}`} className="btn btn-primary self-start">
           Add cards
         </Link>
       </>
@@ -43,7 +43,7 @@ async function StudyLoader({ params }: { params: Promise<{ id: string }> }) {
   }));
   return (
     <>
-      <h1 className="text-3xl font-bold">Studying: {deck.name}</h1>
+      <h1 className="title">{deck.name}</h1>
       <StudySession cards={ordered} deckId={deck.id} />
     </>
   );
@@ -51,8 +51,8 @@ async function StudyLoader({ params }: { params: Promise<{ id: string }> }) {
 
 export default function StudyPage(props: PageProps<"/decks/[id]/study">) {
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <Suspense fallback={<p>Loading cards…</p>}>
+    <main className="page">
+      <Suspense fallback={<p className="muted">Loading cards…</p>}>
         <StudyLoader params={props.params} />
       </Suspense>
     </main>

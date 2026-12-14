@@ -12,47 +12,39 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
   const reset = state.ok ? "reset" : "keep";
   return (
-    <form action={action} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="front" className="text-sm font-medium">
-          Front (question)
-        </label>
-        <textarea
-          id="front"
-          name="front"
-          rows={2}
-          key={`front-${reset}`}
-          className="rounded border px-3 py-2"
-          aria-describedby="front-error"
-        />
-        <p id="front-error" role="alert" className="min-h-5 text-sm text-red-600">
-          {state.errors?.front ?? ""}
-        </p>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="back" className="text-sm font-medium">
-          Back (answer)
-        </label>
-        <textarea
-          id="back"
-          name="back"
-          rows={2}
-          key={`back-${reset}`}
-          className="rounded border px-3 py-2"
-          aria-describedby="back-error"
-        />
-        <p id="back-error" role="alert" className="min-h-5 text-sm text-red-600">
-          {state.errors?.back ?? ""}
-        </p>
-      </div>
-      <p role="alert" className="min-h-5 text-sm text-red-600">
+    <form action={action} className="flex flex-col gap-1">
+      <label htmlFor="front" className="label">
+        Front (question)
+      </label>
+      <textarea
+        id="front"
+        name="front"
+        rows={2}
+        key={`front-${reset}`}
+        className="field"
+        aria-describedby="front-error"
+      />
+      <p id="front-error" role="alert" className="field-error">
+        {state.errors?.front ?? ""}
+      </p>
+      <label htmlFor="back" className="label">
+        Back (answer)
+      </label>
+      <textarea
+        id="back"
+        name="back"
+        rows={2}
+        key={`back-${reset}`}
+        className="field"
+        aria-describedby="back-error"
+      />
+      <p id="back-error" role="alert" className="field-error">
+        {state.errors?.back ?? ""}
+      </p>
+      <p role="alert" className="field-error">
         {state.message ?? ""}
       </p>
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary self-start">
         {pending ? "Saving…" : "Add card"}
       </button>
     </form>
