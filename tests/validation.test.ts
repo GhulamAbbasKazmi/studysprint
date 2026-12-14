@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUuid, validateDeckName } from "@/lib/validation";
+import { isUuid, validateCard, validateDeckName } from "@/lib/validation";
 
 describe("validateDeckName", () => {
   it("rejects an empty name with 'Name is required'", () => {
@@ -52,8 +52,6 @@ describe("isUuid", () => {
     expect(isUuid(undefined)).toBe(false);
   });
 });
-
-import { validateCard } from "@/lib/validation";
 
 describe("validateCard", () => {
   it("rejects an empty front with 'Front is required'", () => {

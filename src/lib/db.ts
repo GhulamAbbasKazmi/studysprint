@@ -21,3 +21,49 @@ export async function createDeck(name: string): Promise<Deck> {
   if (error) throw error;
   return data;
 }
+
+export type Card = {
+  id: string;
+  deck_id: string;
+  front: string;
+  back: string;
+  box: number;
+  created_at: string;
+};
+
+const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
+
+/** Returns null when the deck does not exist. */
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await getSupabase()
+    .from("decks")
+    .select("id, name, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function listCards(deckId: string): Promise<Card[]> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("deck_id", deckId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createCard(
+  deckId: string,
+  front: string,
+  back: string,
+): Promise<Card> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .insert({ deck_id: deckId, front, back, box: 1 })
+    .select(CARD_COLUMNS)
+    .single();
+  if (error) throw error;
+  return data;
+}

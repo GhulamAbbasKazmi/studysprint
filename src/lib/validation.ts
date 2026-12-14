@@ -33,3 +33,23 @@ export function validateDeckName(
   }
   return { ok: true, value: { name } };
 }
+
+export function validateCard(input: {
+  front: unknown;
+  back: unknown;
+}): ValidationResult<{ front: string; back: string }, "front" | "back"> {
+  const front = trimmed(input.front);
+  const back = trimmed(input.back);
+  const errors: Partial<Record<"front" | "back", string>> = {};
+
+  if (front.length === 0) errors.front = "Front is required";
+  else if (front.length > MAX_CARD_LENGTH)
+    errors.front = `Front must be ${MAX_CARD_LENGTH} characters or fewer`;
+
+  if (back.length === 0) errors.back = "Back is required";
+  else if (back.length > MAX_CARD_LENGTH)
+    errors.back = `Back must be ${MAX_CARD_LENGTH} characters or fewer`;
+
+  if (errors.front || errors.back) return { ok: false, errors };
+  return { ok: true, value: { front, back } };
+}
