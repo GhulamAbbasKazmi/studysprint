@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createDeck } from "@/lib/db";
-import { validateDeckName } from "@/lib/validation";
+import { createCard, createDeck, getDeck } from "@/lib/db";
+import { isUuid, validateCard, validateDeckName } from "@/lib/validation";
 
 export type FormState = {
   errors?: Record<string, string>;
@@ -25,5 +25,28 @@ export async function createDeckAction(
     return { message: SAVE_ERROR };
   }
   revalidatePath("/");
+  return { ok: true };
+}
+
+export async function addCardAction(
+  deckId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!isUuid(deckId)) return { message: "Deck not found." };
+  const result = validateCard({
+    front: formData.get("front"),
+    back: formData.get("back"),
+  });
+  if (!result.ok) return { errors: result.errors as Record<string, string> };
+  try {
+    const deck = await getDeck(deckId);
+    if (!deck) return { message: "Deck not found." };
+    await createCard(deckId, result.value.front, result.value.back);
+  } catch (err) {
+    console.error("addCard failed", err);
+    return { message: SAVE_ERROR };
+  }
+  revalidatePath(`/decks/${deckId}`);
   return { ok: true };
 }
