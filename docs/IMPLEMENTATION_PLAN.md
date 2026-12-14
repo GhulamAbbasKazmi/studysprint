@@ -131,7 +131,7 @@ Length is measured **after trimming**, in characters (`[...str].length` is fine;
 - `src/lib/supabase/server.ts`: `import "server-only";` then a `getSupabase()` that creates the client **lazily** (inside the function, not at module top level) with `process.env.SUPABASE_URL` and `process.env.SUPABASE_SECRET_KEY`, `{ auth: { persistSession: false } }`. If either is missing, throw `new Error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY")` (never include the values).
 - `src/lib/db.ts` (`import "server-only"`): `listDecks()`, `getDeck(id)`, `createDeck(name)`, `listCards(deckId)`, `createCard(deckId, front, back)`, `getCard(id)`, `updateCardBox(id, box)`.
 - `src/app/actions.ts` (`"use server"`): every action validates input **on the server** with the validation functions (and `isUuid` for ids) before touching the DB. On DB error: `console.error` server-side, return `{ error: "Could not save. Please try again." }` — never send raw DB errors to the browser. After a successful write: `revalidatePath(...)`.
-- Pages that read from the DB: `export const dynamic = "force-dynamic";` so `next build` never queries Supabase at build time.
+- Pages that read from the DB: this Next.js version has `cacheComponents` enabled, so `force-dynamic` is not available. Instead, put the DB read in an async component wrapped in `<Suspense>` that calls `await connection()` (from `next/server`) first, so `next build` never queries Supabase.
 - Route params are async in current Next.js: `({ params }: { params: Promise<{ id: string }> })` → `const { id } = await params;`. Invalid uuid or missing deck → `notFound()`.
 - Forms: client components using `useActionState` from `react` to show field errors under the inputs.
 
