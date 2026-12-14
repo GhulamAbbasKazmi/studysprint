@@ -67,3 +67,19 @@ export async function createCard(
   if (error) throw error;
   return data;
 }
+
+/** Returns null when the card does not exist. */
+export async function getCard(id: string): Promise<Card | null> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateCardBox(id: string, box: number): Promise<void> {
+  const { error } = await getSupabase().from("cards").update({ box }).eq("id", id);
+  if (error) throw error;
+}

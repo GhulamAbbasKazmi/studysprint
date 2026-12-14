@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createCard, createDeck, getDeck } from "@/lib/db";
+import { createCard, createDeck, getCard, getDeck, updateCardBox } from "@/lib/db";
+import { nextBox } from "@/lib/leitner";
 import { isUuid, validateCard, validateDeckName } from "@/lib/validation";
 
 export type FormState = {
@@ -49,4 +50,28 @@ export async function addCardAction(
   }
   revalidatePath(`/decks/${deckId}`);
   return { ok: true };
+}
+
+export type AnswerResult =
+  | { ok: true; box: number }
+  | { ok: false; message: string };
+
+export async function answerCardAction(
+  cardId: string,
+  correct: boolean,
+): Promise<AnswerResult> {
+  if (!isUuid(cardId) || typeof correct !== "boolean") {
+    return { ok: false, message: "Invalid answer." };
+  }
+  try {
+    const card = await getCard(cardId);
+    if (!card) return { ok: false, message: "Card not found." };
+    const box = nextBox(card.box, correct);
+    await updateCardBox(cardId, box);
+    revalidatePath(`/decks/${card.deck_id}`);
+    return { ok: true, box };
+  } catch (err) {
+    console.error("answerCard failed", err);
+    return { ok: false, message: SAVE_ERROR };
+  }
 }
