@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudySprint
 
-## Getting Started
+A small flashcard app. Create decks, add cards (question on the front, answer on the back) and study them with Leitner boxes: a right answer moves a card up a box (max 5), a wrong answer sends it back to box 1, and lower boxes are shown first. No login, no AI, no paid services.
 
-First, run the development server:
+**Live site:** _add your Vercel URL here_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stack
+Next.js (App Router, TypeScript), Tailwind, Supabase Postgres, Vitest. Deployed on Vercel.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Docs
+- [PRD](docs/PRD.md)
+- [Tickets](docs/tickets/)
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
+1. `npm install`
+2. Create the tables by running [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor.
+3. Create a file named `.env.local` (it is git-ignored) with these two variables, using your own values:
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY`
+4. `npm run dev` and open http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The secret key is only read in server code (`src/lib/supabase/server.ts`). Never commit it. On Vercel, set the same two variables in Project Settings → Environment Variables.
 
-## Learn More
+## Scripts
+`npm run dev` · `npm test` · `npm run lint` · `npm run build`
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tests
+`npm test` runs Vitest on the pure logic: Leitner rules and study order (`src/lib/leitner.ts`) and input validation (`src/lib/validation.ts`).
