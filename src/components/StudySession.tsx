@@ -43,9 +43,13 @@ export function StudySession({
           You got {gotIt} and missed {missed}.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/decks/${deckId}/study`} className="btn btn-primary">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn btn-primary"
+          >
             Study again
-          </Link>
+          </button>
           <Link href={`/decks/${deckId}`} className="btn btn-secondary">
             Back to deck
           </Link>
