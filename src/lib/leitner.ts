@@ -22,3 +22,15 @@ export function orderForStudy<T extends StudyCard>(cards: T[]): T[] {
 export function pickNextCard<T extends StudyCard>(cards: T[]): T | null {
   return orderForStudy(cards)[0] ?? null;
 }
+
+/** After an answer: a missed card goes to the back of the queue (with its new
+ *  box) so it comes up again in the same session. Returns a new array. */
+export function requeueMissed<T extends { box: number }>(
+  queue: T[],
+  index: number,
+  correct: boolean,
+  newBox: number,
+): T[] {
+  if (correct) return queue;
+  return [...queue, { ...queue[index], box: newBox }];
+}

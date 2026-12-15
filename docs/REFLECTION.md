@@ -1,7 +1,7 @@
 # Reflection
 
 ## 1. Which /grill-me recommendation did you disagree with, and why?
-I accepted all four recommendations, so I did not disagree with any of them. If I had to question one, it would be "oldest card first" inside a box, because random order might feel less predictable when studying. I kept oldest-first because it is easier to test and gives the same result every time.
+At first I accepted all the recommendations, including "each card is shown once per session", so a missed card waits until the next session. After using the app I disagreed with that one: if I miss a card I want to see it again straight away, otherwise the study session does not help me fix the mistake. I changed the PRD (AC-L6), added a `requeueMissed` function with 4 tests, and now a missed card goes to box 1 and comes back at the end of the same session.
 
 ## 2. What did you cut from scope, and why?
 I cut login, editing and deleting decks and cards, statistics, and images. It was a 2-hour project, so I focused on a small app that was tested, committed and live rather than a bigger one that was not.

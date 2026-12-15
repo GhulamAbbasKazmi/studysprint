@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerCardAction } from "@/app/actions";
+import { requeueMissed } from "@/lib/leitner";
 
 export type SessionCard = { id: string; front: string; back: string; box: number };
 
@@ -21,12 +22,13 @@ function BoxRail({ box }: { box: number }) {
 }
 
 export function StudySession({
-  cards,
+  cards: initialCards,
   deckId,
 }: {
   cards: SessionCard[];
   deckId: string;
 }) {
+  const [queue, setQueue] = useState(initialCards);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [gotIt, setGotIt] = useState(0);
@@ -35,12 +37,12 @@ export function StudySession({
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  if (index >= cards.length) {
+  if (index >= queue.length) {
     return (
       <div className="flex flex-col gap-4">
         <h2 className="subtitle">Session complete</h2>
         <p>
-          You got {gotIt} and missed {missed}.
+          You got {gotIt} right and missed {missed}.
         </p>
         <div className="flex flex-wrap gap-3">
           <button
@@ -58,7 +60,7 @@ export function StudySession({
     );
   }
 
-  const card = cards[index];
+  const card = queue[index];
 
   function answer(correct: boolean) {
     setError("");
@@ -70,7 +72,12 @@ export function StudySession({
       }
       if (correct) setGotIt((n) => n + 1);
       else setMissed((n) => n + 1);
-      setNote(`Moved to box ${result.box}`);
+      setQueue((q) => requeueMissed(q, index, correct, result.box));
+      setNote(
+        correct
+          ? `Moved to box ${result.box}`
+          : "Back to box 1. This card comes up again at the end.",
+      );
       setRevealed(false);
       setIndex((i) => i + 1);
     });
@@ -80,7 +87,7 @@ export function StudySession({
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between">
         <p className="muted text-sm">
-          Card {index + 1} of {cards.length}
+          Card {index + 1} of {queue.length}
         </p>
         <p role="status" className="muted text-sm">
           {note}
@@ -89,7 +96,7 @@ export function StudySession({
       <BoxRail box={card.box} />
       <div className="flip">
         {/* key remounts the card unflipped, so the next answer never shows mid-turn */}
-        <div key={card.id} className="flip-inner" data-flipped={revealed}>
+        <div key={`${card.id}-${index}`} className="flip-inner" data-flipped={revealed}>
           <div className="face" aria-hidden={revealed}>
             <p className="face-tag">Question</p>
             <p>{card.front}</p>

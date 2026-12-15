@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, orderForStudy, pickNextCard } from "@/lib/leitner";
+import { nextBox, orderForStudy, pickNextCard, requeueMissed } from "@/lib/leitner";
 
 const card = (id: string, box: number, created_at: string) => ({
   id,
@@ -63,5 +63,36 @@ describe("orderForStudy / pickNextCard", () => {
 
   it("returns null for an empty list", () => {
     expect(pickNextCard([])).toBeNull();
+  });
+});
+
+describe("requeueMissed", () => {
+  const queue = [
+    { id: "a", box: 2 },
+    { id: "b", box: 3 },
+  ];
+
+  it("leaves the queue unchanged after a correct answer", () => {
+    expect(requeueMissed(queue, 0, true, 3)).toEqual(queue);
+  });
+
+  it("adds a missed card to the back with its new box", () => {
+    expect(requeueMissed(queue, 1, false, 1)).toEqual([
+      { id: "a", box: 2 },
+      { id: "b", box: 3 },
+      { id: "b", box: 1 },
+    ]);
+  });
+
+  it("does not mutate the original queue", () => {
+    const copy = [...queue];
+    requeueMissed(queue, 0, false, 1);
+    expect(queue).toEqual(copy);
+  });
+
+  it("keeps re-adding a card that is missed again", () => {
+    const once = requeueMissed(queue, 0, false, 1);
+    const twice = requeueMissed(once, 2, false, 1);
+    expect(twice.map((c) => c.id)).toEqual(["a", "b", "a", "a"]);
   });
 });
