@@ -2,7 +2,7 @@
 
 A small flashcard app. Create decks, add cards (question on the front, answer on the back) and study them with Leitner boxes: a right answer moves a card up a box (max 5), a wrong answer sends it back to box 1, and lower boxes are shown first. No login, no AI, no paid services.
 
-**Live site:** _add your Vercel URL here_
+**Live site:** https://studysprint-smoky.vercel.app/
 
 ## Stack
 Next.js (App Router, TypeScript), Tailwind, Supabase Postgres, Vitest. Deployed on Vercel.
