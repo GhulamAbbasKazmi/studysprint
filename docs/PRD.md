@@ -7,7 +7,7 @@ Students who want to memorise facts need a quick way to make flashcards and revi
 | Question | Decision |
 |---|---|
 | Order within a box | Oldest card first (lowest box first overall) |
-| Missed card in a session | Each card shown once per session; a miss drops it to box 1 for the next session |
+| Missed card in a session | A missed card drops to box 1 and returns at the end of the same session until answered correctly (changed from "once per session" after trying the app) |
 | Who sees decks (no login) | One shared set of decks for everyone with the URL |
 | Deleting | Out of MVP (stretch goal only) |
 
@@ -40,7 +40,7 @@ Students who want to memorise facts need a quick way to make flashcards and revi
 - AC-L3: A card in any box answered wrongly moves to box 1 (e.g. box 4 → 1; box 1 stays 1).
 - AC-L4: Given cards in boxes 3, 1, 2, the first card shown is the box-1 card.
 - AC-L5: Cards in the same box are ordered oldest first.
-- AC-L6: Each card is shown at most once per session; after the last card a summary shows how many were "Got it" and "Missed it".
+- AC-L6: A card answered correctly is not shown again in the session. A card answered wrongly goes to box 1 and is added to the end of the same session's queue. After the last card a summary shows how many answers were "Got it" and how many were "Missed it".
 - AC-L7: A deck with no cards shows "No cards yet" with a link to add cards.
 - AC-L8: A box value outside the integers 1–5 is rejected by the logic (RangeError).
 
@@ -53,7 +53,7 @@ Students who want to memorise facts need a quick way to make flashcards and revi
 - Correct answer: box = min(box + 1, 5).
 - Wrong answer: box = 1.
 - Study order: ascending box; ties broken by `created_at` ascending (oldest first).
-- A session walks the ordered list once. Box changes are saved immediately after each answer and affect the next session.
+- A session walks the ordered list once, but a missed card is appended to the end of the queue (in box 1) and shown again until answered correctly. Box changes are saved immediately after each answer.
 
 ## 6. Data model (Supabase Postgres)
 **decks**: `id uuid pk default gen_random_uuid()`, `name text not null check (1..80 chars)`, `created_at timestamptz default now()`.
@@ -61,7 +61,7 @@ Students who want to memorise facts need a quick way to make flashcards and revi
 Row level security is enabled on both tables with no policies: only the server using the secret key can read or write.
 
 ## 7. Test seams
-- `src/lib/leitner.ts`: `nextBox`, `orderForStudy`, `pickNextCard` (pure).
+- `src/lib/leitner.ts`: `nextBox`, `orderForStudy`, `pickNextCard`, `requeueMissed` (pure).
 - `src/lib/validation.ts`: `validateCard`, `validateDeckName`, `isUuid` (pure).
 
 ## 8. Out of scope
